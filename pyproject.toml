@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tap-agro"
+version = "0.1.0"
+description = "Singer tap for Argentine agro-climate data ingestion."
+readme = "README.md"
+requires-python = ">=3.10"
+license = {text = "MIT"}
+authors = [{name = "tap-agro maintainers"}]
+dependencies = [
+  "singer-sdk~=0.45.0",
+  "requests>=2.31.0",
+]
+
+[project.scripts]
+tap-agro = "tap_agro.tap:TapAgro.cli"
+
+[tool.setuptools]
+packages = ["tap_agro"]
