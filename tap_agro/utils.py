@@ -4,53 +4,19 @@ from __future__ import annotations
 
 import csv
 import json
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 from typing import Any
-from zoneinfo import ZoneInfo
 
 
 def utc_now_iso() -> str:
     """Return current UTC timestamp in ISO-8601 format."""
-    return datetime.now(timezone.utc).replace(microsecond=0).isoformat()
+    return datetime.now(UTC).replace(microsecond=0).isoformat()
 
 
 def today_minus_days_iso(days: int = 2) -> str:
     """Return UTC date minus `days` in YYYY-MM-DD format."""
     return (date.today() - timedelta(days=days)).isoformat()
-
-
-def today_in_timezone(timezone_name: str) -> date:
-    """Return today's date in the requested IANA timezone."""
-    return datetime.now(ZoneInfo(timezone_name)).date()
-
-
-def resolve_date_range(config: dict[str, Any]) -> tuple[str, str]:
-    """Resolve effective start/end dates from config.
-
-    Precedence:
-    1) If `days_back` is configured, it overrides explicit dates and resolves to one calendar day.
-    2) If both `start_date` and `end_date` are present, use them as-is.
-    3) Otherwise, fill missing bounds with timezone-aware default (`today - 2 days`).
-    """
-    timezone_name = str(config.get("timezone", "America/Argentina/Buenos_Aires"))
-    start_date_value = config.get("start_date")
-    end_date_value = config.get("end_date")
-    days_back_value = config.get("days_back")
-
-    if days_back_value is not None:
-        days_back = int(days_back_value)
-        target_day = today_in_timezone(timezone_name) - timedelta(days=days_back)
-        target_iso = target_day.isoformat()
-        return target_iso, target_iso
-
-    if start_date_value and end_date_value:
-        return str(start_date_value), str(end_date_value)
-
-    default_day = (today_in_timezone(timezone_name) - timedelta(days=2)).isoformat()
-    resolved_start = str(start_date_value) if start_date_value else default_day
-    resolved_end = str(end_date_value) if end_date_value else default_day
-    return resolved_start, resolved_end
 
 
 def parse_yyyymmdd(raw_date: str) -> str:

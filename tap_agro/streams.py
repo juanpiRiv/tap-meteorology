@@ -15,7 +15,7 @@ from tap_agro.utils import (
     load_locations_from_catalog,
     normalize_nasa_value,
     parse_yyyymmdd,
-    resolve_date_range,
+    today_minus_days_iso,
     utc_now_iso,
 )
 
@@ -147,11 +147,6 @@ class BaseClimateStream(BaseAgroStream, RESTStream):
         if self.request_delay_seconds > 0:
             time.sleep(self.request_delay_seconds)
 
-    @property
-    def resolved_date_range(self) -> tuple[str, str]:
-        # Precedence is centralized in utils.resolve_date_range to keep both APIs aligned.
-        return resolve_date_range(self.config)
-
 
 class OpenMeteoDailyStream(BaseClimateStream):
     """Daily climate facts from Open-Meteo archive API."""
@@ -181,13 +176,12 @@ class OpenMeteoDailyStream(BaseClimateStream):
         del next_page_token
         if context is None:
             return {}
-        start_date, end_date = self.resolved_date_range
 
         return {
             "latitude": context["latitude"],
             "longitude": context["longitude"],
-            "start_date": start_date,
-            "end_date": end_date,
+            "start_date": self.config.get("start_date", "1981-01-01"),
+            "end_date": self.config.get("end_date", today_minus_days_iso(2)),
             "daily": ",".join(DAILY_VARIABLES_OPEN_METEO),
             "timezone": self.config.get("timezone", "America/Argentina/Buenos_Aires"),
         }
@@ -243,15 +237,14 @@ class NasaPowerDailyStream(BaseClimateStream):
         del next_page_token
         if context is None:
             return {}
-        start_date, end_date = self.resolved_date_range
 
         return {
             "community": "AG",
             "parameters": ",".join(DAILY_VARIABLES_NASA_POWER),
             "latitude": context["latitude"],
             "longitude": context["longitude"],
-            "start": start_date.replace("-", ""),
-            "end": end_date.replace("-", ""),
+            "start": str(self.config.get("start_date", "1981-01-01")).replace("-", ""),
+            "end": str(self.config.get("end_date", today_minus_days_iso(2))).replace("-", ""),
             "format": "JSON",
         }
 
