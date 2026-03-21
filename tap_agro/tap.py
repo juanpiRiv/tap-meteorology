@@ -17,6 +17,7 @@ class TapAgro(Tap):
     config_jsonschema = th.PropertiesList(
         th.Property("start_date", th.DateType),
         th.Property("end_date", th.DateType),
+        th.Property("days_back", th.IntegerType, minimum=0),
         th.Property("timezone", th.StringType, default="America/Argentina/Buenos_Aires"),
         th.Property("location_catalog_path", th.StringType),
         th.Property(
